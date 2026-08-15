@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "areafarming",
+  "version": "${version}",
+  "name": "Area Farming",
+  "description": "Ao colher uma plantacao madura, replanta automaticamente usando as sementes do inventario - e faz o mesmo numa area ao redor. Plantar sementes manualmente tambem planta em area, sempre respeitando apenas terra arada.",
+  "authors": [
+    "Voce"
+  ],
+  "contact": {},
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.areafarming.AreaFarmingMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
