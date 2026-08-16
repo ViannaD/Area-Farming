@@ -21,6 +21,9 @@ mudancas de API da 1.21.11.
    a agua sumir dali (e a terra arada continuar intacta embaixo), a
    plantacao e restaurada sozinha - **de graca**, sem gastar sementes, ja
    que e so consertando o que foi destruido, nao uma plantacao nova.
+4. **Shift = plantio individual**: segurando shift (agachado) ao colher ou
+   plantar, o mod age so no bloco unico, sem cobrir a area ao redor - como
+   no vanilla normal.
 
 Sem GUI, sem bloco novo - e tudo automatico assim que voce instala o mod.
 

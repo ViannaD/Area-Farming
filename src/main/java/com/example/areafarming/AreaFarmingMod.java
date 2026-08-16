@@ -103,7 +103,9 @@ public class AreaFarmingMod implements ModInitializer {
 			if (state.getValue(info.ageProperty()) < info.maxAge()) {
 				return; // so replanta automaticamente se a planta colhida estava madura
 			}
-			plantArea((ServerLevel) level, pos, player, state.getBlock(), true);
+			// Segurando shift: so replanta o bloco colhido, sem cobrir a area ao redor.
+			int size = player.isShiftKeyDown() ? 1 : AREA_SIZE;
+			plantArea((ServerLevel) level, pos, player, state.getBlock(), true, size);
 		});
 
 		// ---- Plantio manual em area ----
@@ -121,11 +123,15 @@ public class AreaFarmingMod implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 			// Deixa o vanilla plantar normalmente o bloco central (a propria
-			// interacao original do jogador); nos plantamos a area ao redor e
-			// tambem passamos a vigiar o bloco central contra agua.
+			// interacao original do jogador); nos plantamos a area ao redor (a
+			// nao ser que o jogador esteja segurando shift, ai plantamos so o
+			// bloco individual mesmo) e passamos a vigiar o bloco central
+			// contra agua de qualquer jeito.
 			BlockPos plantCenter = clickedPos.above();
 			trackPlot((ServerLevel) level, plantCenter, blockItem.getBlock());
-			plantArea((ServerLevel) level, plantCenter, player, blockItem.getBlock(), false);
+			if (!player.isShiftKeyDown()) {
+				plantArea((ServerLevel) level, plantCenter, player, blockItem.getBlock(), false, AREA_SIZE);
+			}
 			return InteractionResult.PASS;
 		});
 
@@ -202,7 +208,7 @@ public class AreaFarmingMod implements ModInitializer {
 	}
 
 	/**
-	 * Planta cropBlock numa area quadrada AREA_SIZE x AREA_SIZE centrada em
+	 * Planta cropBlock numa area quadrada areaSize x areaSize centrada em
 	 * center, gastando sementes do inventario do jogador. So planta em
 	 * posicoes com terra arada (FarmBlock) embaixo e espaco livre/substituivel
 	 * em cima. Toda posicao plantada passa a ser vigiada contra agua.
@@ -212,14 +218,18 @@ public class AreaFarmingMod implements ModInitializer {
 	 *                       bloco central acabou de ficar vazio). Se false, a
 	 *                       posicao central e pulada (usado no plantio manual,
 	 *                       onde o vanilla ja cuida sozinho do bloco central).
+	 * @param areaSize       lado do quadrado de plantio. Use 1 para plantar so
+	 *                       a posicao central (plantio individual, sem area -
+	 *                       usado quando o jogador segura shift).
 	 */
-	private static void plantArea(ServerLevel level, BlockPos center, Player player, Block cropBlock, boolean includeCenter) {
+	private static void plantArea(ServerLevel level, BlockPos center, Player player, Block cropBlock,
+			boolean includeCenter, int areaSize) {
 		Item seedItem = cropBlock.asItem();
 		SeedSupply seeds = new SeedSupply(player, seedItem);
 
-		int half = AREA_SIZE / 2;
-		for (int dx = -half; dx < AREA_SIZE - half; dx++) {
-			for (int dz = -half; dz < AREA_SIZE - half; dz++) {
+		int half = areaSize / 2;
+		for (int dx = -half; dx < areaSize - half; dx++) {
+			for (int dz = -half; dz < areaSize - half; dz++) {
 				if (dx == 0 && dz == 0 && !includeCenter) {
 					continue;
 				}
